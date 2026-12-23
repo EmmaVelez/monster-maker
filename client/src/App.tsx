@@ -72,7 +72,8 @@ export default function App() {
 
   const send = (obj: any) => { if (wsRef.current?.readyState === 1) wsRef.current.send(JSON.stringify(obj)); };
   const act = (action: any) => { setSelected([]); setMode('idle'); send({ type: 'action', action }); };
-  const me = view?.players.find(p => p.isMe);
+  // Lobby views (before the game starts) have no `players` array — only `seats`.
+  const me = view?.players?.find(p => p.isMe);
   const myTurn = view?.started && !view.pending && me && view.current === view.players.indexOf(me) && !me.exited;
   const pendingMine = view?.pending && me && view.pending.playerId === me.id;
 
