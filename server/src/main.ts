@@ -1,12 +1,19 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { applyAction, GameError, type Action } from '@mm/game-core';
 import { createRoom, joinRoom, startGame, scheduleBots, viewFor, rooms, type Room } from './rooms';
 
 const PORT = Number(process.env.PORT ?? 8080);
-const STATIC_DIR = process.env.STATIC_DIR ?? path.resolve(process.cwd(), 'client/dist');
+// Resolve from this file's location, not process.cwd(): `npm run start
+// --workspace server` runs with cwd = server/, which would look for
+// server/client/dist. Relative STATIC_DIR values are also repo-relative.
+const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const STATIC_DIR = process.env.STATIC_DIR
+  ? path.resolve(PROJECT_ROOT, process.env.STATIC_DIR)
+  : path.resolve(PROJECT_ROOT, 'client/dist');
 const MIME: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 
 // socketId -> { room, playerId }
@@ -23,9 +30,11 @@ function lobbyBroadcast(room: Room) { broadcast(room); }
 
 const server = http.createServer((req, res) => {
   if (req.url === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); res.end('ok'); return; }
-  const urlPath = decodeURIComponent((req.url ?? '/').split('?')[0]);
+  let urlPath: string;
+  try { urlPath = decodeURIComponent((req.url ?? '/').split('?')[0]); } catch { res.writeHead(400); res.end('Bad request'); return; }
   let file = path.join(STATIC_DIR, urlPath === '/' ? 'index.html' : urlPath);
-  if (!file.startsWith(STATIC_DIR) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(STATIC_DIR, 'index.html');
+  const rel = path.relative(STATIC_DIR, file);
+  if (rel.startsWith('..') || path.isAbsolute(rel) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(STATIC_DIR, 'index.html');
   if (!fs.existsSync(file)) { res.writeHead(404); res.end('Not found'); return; }
   res.writeHead(200, { 'content-type': MIME[path.extname(file)] ?? 'application/octet-stream' });
   fs.createReadStream(file).pipe(res);
