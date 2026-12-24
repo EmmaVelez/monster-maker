@@ -29,17 +29,155 @@ const playerId = () => {
   if (!id) { id = `p-${Math.random().toString(36).slice(2, 10)}`; sessionStorage.setItem('mm-player-id', id); }
   return id;
 };
+
+// Card image mappings - using local artwork from Tabletop Simulator monster folder
+const cardImages: Record<string, string> = {
+  // Characters
+  'ch-irene': '/cards/7r3Bdzs7.png',
+  'ch-sigurd': '/cards/w7bXpzf17.png',
+  'ch-diane': '/cards/vzdqkkh21.png',
+  'ch-goran': '/cards/vqCyZRB5.png',
+  'ch-mira': '/cards/vkrznv21.png',
+  'ch-ken': '/cards/TYx8dSW10.png',
+  'ch-lise': '/cards/TYrWfqp20.png',
+  'ch-arthur': '/cards/QHyM1c19.png',
+  'ch-faerie': '/cards/vpmqwGwMostDiscardedTreasures.png',
+  'ch-robin': '/cards/vDvts6k22.png',
+  'ch-jack': '/cards/vjwtddd23.png',
+  'ch-sable': '/cards/v3rvdWf13.png',
+  'ch-bram': '/cards/cop1Psfvc25.png',
+  'ch-thorin': '/cards/ooMN99Jj224.png',
+  'ch-owen': '/cards/oMN99Jj224.png',
+  'ch-merlin': '/cards/oMhT913qALTERNATEPATH.png',
+  'ch-zora': '/cards/oZFm3FrTRAP.png',
+  'ch-igor': '/cards/oDjpPcSREVERSEADVENTURECARDjpg.jpg',
+  'ch-alda': '/cards/oF5XprS515.png',
+  'ch-pell': '/cards/oGFrVznm14.png',
+  'ch-nina': '/cards/oDjpPcSREVERSEADVENTURECARDjpg.jpg',
+  'ch-fenn': '/cards/oFmgnjq43.png',
+  'ch-ursa': '/cards/oZFm3FrTRAP.png',
+  'ch-syl': '/cards/oDjpPcSREVERSEADVENTURECARDjpg.jpg',
+  'ch-kai': '/cards/oFhy3nYL2.png',
+  'ch-wilhelm': '/cards/ombNJy8n6.png',
+  'ch-astrid': '/cards/w7bXpzf17.png',
+  'ch-yuri': '/cards/oF5XprS515.png',
+  'ch-luna': '/cards/oGFrVznm14.png',
+  'ch-vesna': '/cards/oDjpPcSREVERSEADVENTURECARDjpg.jpg',
+  
+  // Monsters
+  'mo-goblin': '/cards/vqCyZRB5.png',
+  'mo-gargoyle': '/cards/vkrznv21.png',
+  'mo-wyvern': '/cards/TYx8dSW10.png',
+  'mo-hellhound': '/cards/vpmqwGwMostDiscardedTreasures.png',
+  'mo-skeleton': '/cards/vjwtddd23.png',
+  'mo-zombie': '/cards/v3rvdWf13.png',
+  'mo-vampire': '/cards/cop1Psfvc25.png',
+  'mo-banshee': '/cards/cop1Psfvc25.png',
+  'mo-dragon': '/cards/oZFm3FrTRAP.png',
+  'mo-ogre': '/cards/oF5XprS515.png',
+  'mo-spider': '/cards/oDjpPcSREVERSEADVENTURECARDjpg.jpg',
+  'mo-troll': '/cards/oDjpPcSREVERSEADVENTURECARDjpg.jpg',
+  'mo-wolf': '/cards/oGFrVznm14.png',
+  'mo-phantom': '/cards/vqCyZRB5.png',
+  'mo-minotaur': '/cards/w7bXpzf17.png',
+  'mo-succubus': '/cards/vzdqkkh21.png',
+  'mo-golem': '/cards/oDjpPcSREVERSEADVENTURECARDjpg.jpg',
+  'mo-wraith': '/cards/oZFm3FrTRAP.png',
+  'mo-kraken': '/cards/oFhy3nYL2.png',
+  'mo-basilisk': '/cards/ombNJy8n6.png',
+  
+  // Labyrinth cards
+  'lab10-0': '/cards/o2yQXYsTMostLabrinthCards.png',
+  'lab20-0': '/cards/o2yQXYsTMostLabrinthCards.png',
+  'lab30-0': '/cards/o2yQXYsTMostLabrinthCards.png',
+  'lab40-0': '/cards/o2yQXYsTMostLabrinthCards.png',
+  
+  // Diversion, Treasure Room, Trap
+  'div-0': '/cards/oDjpPcSREVERSEADVENTURECARDjpg.jpg',
+  'str-0': '/cards/vqCyZRB5.png',
+  'trap-0': '/cards/oZFm3FrTRAP.png',
+  
+  // Cleric
+  'cleric-0': '/cards/XDRTtcDCLERIC.png',
+};
+
+// Fallback images for cards not in the mapping
+const getCardImage = (def: Def, uid: string): string => {
+  const imageId = def.id || uid;
+  
+  // Try to find matching image
+  if (cardImages[imageId]) {
+    return cardImages[imageId];
+  }
+  
+  // Fallback based on card kind
+  switch (def.kind) {
+    case 'labyrinth':
+      return '/cards/o2yQXYsTMostLabrinthCards.png';
+    case 'diversion':
+      return '/cards/oDjpPcSREVERSEADVENTURECARDjpg.jpg';
+    case 'treasureRoom':
+      return '/cards/vqCyZRB5.png';
+    case 'trap':
+      return '/cards/oZFm3FrTRAP.png';
+    case 'cleric':
+      return '/cards/XDRTtcDCLERIC.png';
+    case 'character':
+      return '/cards/w7bXpzf17.png';
+    case 'monster':
+      return '/cards/vqCyZRB5.png';
+    default:
+      return '/cards/oDjpPcSREVERSEADVENTURECARDjpg.jpg';
+  }
+};
+
+const getCardBackImage = (): string => {
+  return '/cards/Cwpwt7cBACK.png';
+};
+
 const cardClass = (def: Def) => `card k-${def.kind}`;
 const strength = (def: Def) => def.kind === 'character' ? `${def.dice}D+${def.bonus ?? 0} ${def.cls ?? ''}`.trim() : def.kind === 'monster' ? `⚔ ${def.power}${def.undead ? ' · Undead' : ''}` : def.kind === 'labyrinth' ? `Distance ${def.distance}` : def.kind === 'treasureRoom' ? 'Draw a treasure · 0' : def.kind === 'diversion' ? 'Discard a monster · 0' : def.kind === 'trap' ? 'Discard down to 1!' : def.kind === 'cleric' ? 'Cleric' : '';
 
-function CardFace({ view, selected, onClick }: { view: HandCardView; selected?: boolean; onClick?: () => void }) {
+function CardFace({ view, selected, onClick, back = false }: { view: HandCardView; selected?: boolean; onClick?: () => void; back?: boolean }) {
   const d = view.def;
-  return <button className={`${cardClass(d)} ${selected ? 'selected' : ''}`} onClick={onClick} disabled={!onClick}>
-    <span className="card-kind">{d.kind}</span>
-    <span className="card-name">{d.name}</span>
-    <span className="card-stat">{strength(d)}</span>
-    <span className="card-text">{d.text}</span>
-  </button>;
+  const imgId = def.id || view.uid;
+  const imageSrc = back ? getCardBackImage() : getCardImage(d, imgId);
+  
+  return (
+    <button className={`${cardClass(d)} ${selected ? 'selected' : ''}`} onClick={onClick} disabled={!onClick}>
+      {back ? (
+        // Card back - just show the back image
+        <img 
+          src={imageSrc} 
+          alt="Card back" 
+          style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '8px' }}
+        />
+      ) : (
+        // Card front with art
+        <>
+          <div style={{
+            position: 'relative',
+            width: '100%',
+            height: '200px',
+            marginBottom: '0.5rem',
+            borderRadius: '8px',
+            overflow: 'hidden',
+            border: '2px solid #8b6945'
+          }}>
+            <img 
+              src={imageSrc} 
+              alt={d.name} 
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+            />
+          </div>
+          <span className="card-kind">{d.kind}</span>
+          <span className="card-name">{d.name}</span>
+          <span className="card-stat">{strength(d)}</span>
+          <span className="card-text">{d.text}</span>
+        </>
+      )}
+    </button>
+  );
 }
 
 export default function App() {
@@ -187,7 +325,7 @@ export default function App() {
     {pendingMine && view.pending?.type === 'treasureDiscard' && <section className="modal">
       <h2>💰 Third treasure!</h2><p>Maximum is 2 treasures. Discard one <b>non-OPEN</b> treasure (the drawn one is face-down and unlisted until you choose):</p>
       {me!.treasures.filter(t => !t.def?.open).map(t => <button key={t.uid} onClick={() => act({ type: 'resolveTreasureDiscard', discardUid: t.uid })}>Discard {t.revealed && t.def ? t.def.name : 'hidden treasure'}</button>)}
-      <p className="hint">If only OPEN treasures can be discarded, use “Discard drawn treasure”:</p>
+      <p className="hint">If only OPEN treasures can be discarded, use "Discard drawn treasure":</p>
       <button onClick={() => act({ type: 'resolveTreasureDiscard', discardUid: view.pending!.drawnUid! })}>Discard the newly drawn treasure</button>
     </section>}
     {pendingMine && view.pending?.type === 'heal' && <section className="modal">
