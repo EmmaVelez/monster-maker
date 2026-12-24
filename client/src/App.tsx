@@ -140,7 +140,7 @@ const strength = (def: Def) => def.kind === 'character' ? `${def.dice}D+${def.bo
 
 function CardFace({ view, selected, onClick, back = false }: { view: HandCardView; selected?: boolean; onClick?: () => void; back?: boolean }) {
   const d = view.def;
-  const imgId = def.id || view.uid;
+  const imgId = d.id || view.uid;
   const imageSrc = back ? getCardBackImage() : getCardImage(d, imgId);
   
   return (
